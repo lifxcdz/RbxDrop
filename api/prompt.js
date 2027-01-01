@@ -49,10 +49,27 @@ export function buildPrompt(html, css) {
   const menu = tags(/<(?:a|button)\b[^>]*>([\s\S]*?)<\/(?:a|button)>/gi, 12);
   const heads = tags(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/gi, 10);
   const inputs = (doc.match(/<(input|textarea|select)\b/gi) || []).length;
-  const line = (label, list) => list.length ? `- ${label}: ${list.join(", ")}\n` : "";
-  const prompt = `Buat website responsif (utamakan HP) yang terinspirasi dari situs berjudul "${title}". Pakai nama, logo, dan teks buatan sendiri.\n\n` +
-    (desc ? `- Tujuan situs: ${desc}\n` : "") + line("Menu dan tombol", menu) + line("Bagian halaman", heads) + line("Warna utama", colors) + line("Font", fonts) +
-    (inputs ? `- Ada ${inputs} kolom isian\n` : "") + `\nSertakan HTML, CSS, dan JavaScript terpisah, dengan mode terang dan gelap.`;
+  const values = (prop, n) => top([...style.matchAll(new RegExp("(?:^|[;{\\s])" + prop + "\\s*:\\s*([^;}{]+)", "gi"))].map(m => m[1].trim()).filter(v => !/^(0|none|inherit|initial|unset)$|var\(/.test(v)), n);
+  const count = re => (doc.match(re) || []).length;
+  const section = (title, rows) => {
+    const body = rows.filter(([, v]) => v.length).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(" | ") : v}`).join("\n");
+    return body ? `## ${title}\n${body}\n\n` : "";
+  };
+  const structure = [["header", "kepala halaman"], ["nav", "navigasi"], ["aside", "panel samping"], ["section", "bagian konten"], ["article", "artikel"], ["form", "formulir"], ["table", "tabel"], ["img", "gambar"], ["video", "video"], ["footer", "kaki halaman"]]
+    .map(([t, name]) => [count(new RegExp("<" + t + "\\b", "gi")), name]).filter(x => x[0]).map(([n, name]) => `${n} ${name}`);
+  const fields = [...new Set([...doc.matchAll(/<(?:input|textarea)\b[^>]*?(?:placeholder|aria-label)=["']([^"']+)/gi)].map(m => clean(m[1])))].slice(0, 8);
+  const has = [[/display\s*:\s*grid/i, "CSS Grid"], [/display\s*:\s*flex/i, "Flexbox"], [/gradient\(/i, "gradasi"], [/backdrop-filter/i, "efek kaca buram"], [/@keyframes/i, "animasi keyframes"], [/transition\s*:/i, "transisi halus"], [/:hover/i, "efek hover"], [/position\s*:\s*(sticky|fixed)/i, "elemen menempel saat digulir"], [/prefers-color-scheme|data-theme/i, "mode gelap"], [/@media/i, "tata letak responsif"]]
+    .filter(([re]) => re.test(style)).map(x => x[1]);
+  const prompt = `Bertindaklah sebagai desainer UI dan developer web. Buat website yang terinspirasi dari situs berjudul "${title}". Pakai nama, logo, gambar, dan teks buatan sendiri.\n\n` +
+    section("Tujuan", [["Deskripsi situs", desc]]) +
+    section("Struktur halaman", [["Elemen", structure], ["Judul bagian (urut)", heads], ["Menu dan tombol", menu], ["Kolom isian", fields]]) +
+    section("Gaya visual", [["Warna utama (paling sering dulu)", colors], ["Font", fonts], ["Ukuran teks", values("font-size", 6)], ["Ketebalan teks", values("font-weight", 4)], ["Sudut membulat", values("border-radius", 4)], ["Bayangan", values("box-shadow", 3)], ["Jarak antar elemen", values("gap", 4)], ["Lebar maksimum", values("max-width", 3)], ["Teknik dan efek", has]]) +
+    `## Ketentuan hasil
+- Utamakan layar HP (360px), lalu tablet dan desktop.
+- Pisahkan HTML, CSS, dan JavaScript. Simpan warna sebagai variabel CSS.
+- Semua tombol, menu, dan formulir harus berfungsi, dengan keadaan loading, kosong, dan error.
+- Sertakan mode terang dan gelap, label yang bisa dibaca pembaca layar, dan kontras yang cukup.
+- Jelaskan dulu susunan halaman, lalu berikan kode lengkap tiap file.`;
   return { prompt, thin: menu.length + heads.length < 3 };
 }
 
