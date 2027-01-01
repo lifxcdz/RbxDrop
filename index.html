@@ -27,7 +27,7 @@ button:disabled{opacity:.6}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 #msg{min-height:1.4em;margin:16px 0 0;text-align:center;font-weight:800;color:var(--ok);overflow-wrap:anywhere}
 #msg.err{color:var(--err)}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow-x:hidden}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
 input{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none;pointer-events:none}
 main{position:relative;z-index:1}
@@ -46,22 +46,46 @@ button:active,.dev:active{transform:scale(.95)}
 .dev img{width:58px;height:58px;border-radius:50%;background:var(--field)}
 .dev b{display:block;font-size:1.15rem}.dev small{color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+html,body{height:100%}
+body{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0;height:100dvh;padding:12px 16px 0}
+nav{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:420px;background:var(--card);border-radius:12px;padding:4px;flex:none}
+nav button{background:none;padding:8px;font-size:.95rem;z-index:1}
+#ink{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);background:var(--brand);border-radius:9px;transition:transform .25s}
+nav button[aria-selected=true]{color:#fff}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 30px 2px;scrollbar-width:none}
+[hidden]{display:none!important}
+textarea{width:100%;min-height:120px;font:inherit;border:0;border-radius:14px;padding:14px;background:var(--field);color:inherit;resize:none;margin-bottom:14px;-webkit-user-select:text;user-select:text}
+.box{background:var(--card);border-radius:24px;padding:20px}
 </style>
 </head>
 <body>
 <i class="block" style="left:5%;top:8%;animation-delay:-0s"></i><i class="block" style="left:84%;top:14%;animation-delay:-2s"></i><i class="block" style="left:8%;top:70%;animation-delay:-4s"></i><i class="block" style="left:86%;top:78%;animation-delay:-1s"></i><i class="block" style="left:76%;top:45%;animation-delay:-5s"></i><i class="block" style="left:3%;top:40%;animation-delay:-3s"></i>
+<nav role="tablist"><i id="ink"></i><button role="tab" aria-selected="true">Satu ID</button><button role="tab" aria-selected="false">Gabung ZIP</button><button role="tab" aria-selected="false">Panduan</button></nav>
 <main>
 <div class="cube" aria-hidden="true"></div>
 <h1>RbxDrop</h1>
 <p class="tag">Tempel ID, dapat filenya.</p>
+<section class="page">
 <form id="f">
 <label for="id">ID atau link model</label>
 <div class="row"><input id="id" autocomplete="off" required><button type="button" id="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</button></div>
 <button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh model</button>
 <p id="msg" role="status"></p>
 </form>
+</section>
+<section class="page" hidden>
+<form id="z">
+<label for="ids">Daftar ID (maks. 20)</label>
+<textarea id="ids" placeholder="Satu ID atau link per baris" required></textarea>
+<button id="zgo">Unduh ZIP</button>
+<p id="zmsg" role="status" style="white-space:pre-line;text-align:center;font-weight:800"></p>
+</form>
+</section>
+<section class="page" hidden>
+<div class="box">Tempel ID model, lalu unduh. Untuk banyak model, pakai tab Gabung ZIP, satu ID per baris. Hanya model yang boleh diakses akun pemilik API key yang bisa diambil.</div>
 <div class="steps"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M8 12l-3 3a3 3 0 004 4l3-3m0-8l3-3a3 3 0 014 4l-3 3"/></svg>Salin ID</div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh</div></div>
 <a class="dev" id="dev" target="_blank" rel="noopener"><img id="ava" alt=""><span><b id="dname">liffx_8</b><small id="uname">Developer RbxDrop</small></span></a>
+</section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -102,6 +126,39 @@ fetch("/api/profile").then(r => r.ok ? r.json() : null).then(p => {
   document.getElementById("ava").src = p.avatar;
   document.getElementById("dev").href = "https://www.roblox.com/users/" + p.id + "/profile";
 }).catch(() => {});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const tabs = [...document.querySelectorAll("nav button")], pages = [...document.querySelectorAll(".page")];
+tabs.forEach((t, i) => t.onclick = () => {
+  tabs.forEach((x, n) => x.setAttribute("aria-selected", n === i));
+  pages.forEach((p, n) => p.hidden = n !== i);
+  document.getElementById("ink").style.transform = `translateX(${i * 100}%)`;
+});
+document.getElementById("z").addEventListener("submit", async e => {
+  e.preventDefault();
+  const out = document.getElementById("zmsg"), btn = document.getElementById("zgo");
+  const ids = [...new Set(document.getElementById("ids").value.split(/\n|,/).map(l => l.match(/\d+/)?.[0]).filter(Boolean))];
+  if (!ids.length || ids.length > 20) return out.textContent = "Isi 1 sampai 20 ID.";
+  btn.disabled = true;
+  const zip = new JSZip(), failed = [];
+  for (const [n, assetId] of ids.entries()) {
+    out.textContent = `Mengambil ${n + 1}/${ids.length}...`;
+    try {
+      const r = await fetch("/api/download", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assetId }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      const name = r.headers.get("Content-Disposition")?.match(/filename="(.+?)"/)?.[1] || assetId + ".rbxm";
+      zip.file(name, await r.arrayBuffer());
+    } catch (err) { failed.push(assetId + ": " + err.message); }
+  }
+  const got = ids.length - failed.length;
+  if (got) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" })); a.download = "rbxdrop.zip"; a.click();
+  }
+  out.textContent = [`${got} model masuk ZIP.`, ...failed].join("\n");
+  btn.disabled = false;
+});
 </script>
 </body>
 </html>
