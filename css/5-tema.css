@@ -1,0 +1,22 @@
+.chips{display:flex;gap:10px}
+.chips span{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.8rem;font-weight:800;background:rgba(255,255,255,.16);border-radius:14px;padding:10px}
+.card{position:relative;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;background:var(--card);color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border-radius:16px;padding:5px}
+.modes [aria-pressed=true],#send{background:linear-gradient(#5b82ff,#2f5bff);color:#fff}
+.field{display:flex;align-items:center;gap:8px;margin:0;background:var(--field);border-radius:14px;padding:0 10px}
+#login .field input{flex:1;min-width:0;background:none;box-shadow:none;padding:14px 0}
+#eye{padding:6px 8px;font-size:.8rem}
+#lmsg{margin:0;min-height:1.4em;text-align:center;font-weight:800}
+/* gaya workbench */
+:root{--bg:#f6f8fb;--ink:#0f172a}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--ink:#e6edf7}}
+body{background-image:linear-gradient(rgba(100,116,139,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(100,116,139,.12) 1px,transparent 1px);background-size:26px 26px}
+code{font-family:"JetBrains Mono",monospace;font-size:.75rem;color:var(--brand)}
+nav{grid-template-columns:repeat(5,1fr)}
+#ink{width:calc((100% - 10px)/5)}
+.logo{width:76px;height:76px}
+h1{font-size:2.4rem}
+.hero h2{margin:4px 0 14px;font-size:1.5rem;line-height:1.2}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{flex-direction:column;align-items:flex-start;text-align:left;gap:6px;background:var(--card);border:1px solid rgba(100,116,139,.3);border-radius:14px;padding:14px;box-shadow:0 5px 0 rgba(25,45,130,.18)}
+.tile span{font-size:.8rem;font-weight:500;color:var(--mute)}

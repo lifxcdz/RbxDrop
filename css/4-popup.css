@@ -1,0 +1,24 @@
+@keyframes shine{0%{left:-60%}35%,100%{left:140%}}
+.bar{height:14px;border-radius:9px;background:var(--field);overflow:hidden;margin-top:14px;box-shadow:inset 0 3px 5px rgba(0,0,0,.25)}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#00c2ff,#b34dff,#ff4fc3);transition:width .3s}
+.busy::before{content:"";flex:none;display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lang{flex:none;background:var(--card);padding:6px 16px;border-radius:99px;box-shadow:0 4px 0 rgba(25,45,130,.35);z-index:3}
+#langs{position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);max-height:80vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);padding:16px;border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+#langs button{box-shadow:0 4px 0 rgba(25,45,130,.4)}
+#acc{flex:none;background:var(--card);padding:6px 16px;border-radius:99px;box-shadow:0 4px 0 rgba(25,45,130,.35)}
+#login{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+form#login::after{display:none}
+#login input{flex:none;margin:0;width:100%}
+@keyframes bob{to{transform:translateY(-8px)}}
+/* menu di bawah, akun + bahasa di kanan atas */
+body{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#top{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:420px;flex:none}
+nav{order:9}
+/* halaman auth */
+#login{inset:0;left:0;top:0;transform:none;width:100%;max-height:none;border-radius:0;box-shadow:none;overflow-y:auto;overflow-x:hidden;align-items:center;gap:14px;padding:24px 16px;background:linear-gradient(160deg,#16308f,#5b2ec4 55%,#c0358f);color:#fff}
+#login .block{background:#fff}
+#close{position:absolute;top:12px;right:12px}
+.avatar{flex:none;width:92px;height:92px;margin-top:20px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#6ff3ff,#2f5bff);box-shadow:0 7px 0 #142a8a,0 0 0 8px rgba(255,255,255,.2)}
+.avatar svg{width:50px;height:50px}
+#who{font-size:1.5rem;overflow-wrap:anywhere;text-align:center}
