@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>RbxDrop</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -27,19 +27,41 @@ button:disabled{opacity:.6}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 #msg{min-height:1.4em;margin:16px 0 0;text-align:center;font-weight:800;color:var(--ok);overflow-wrap:anywhere}
 #msg.err{color:var(--err)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overflow-x:hidden}
+input{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;pointer-events:none}
+main{position:relative;z-index:1}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+button,.dev{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+button:active,.dev:active{transform:scale(.95)}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:rip .5s forwards}
+@keyframes rip{to{transform:scale(18);opacity:0}}
+.block{position:fixed;width:38px;height:38px;border-radius:8px;background:var(--brand);opacity:.18;animation:float 7s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-40px) rotate(90deg)}}
+.cube{animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:rotate(-8deg) translateY(-8px)}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.steps div{background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:.9rem;font-weight:800}
+.dev{justify-content:flex-start;background:var(--card);color:inherit;text-decoration:none;border-radius:20px;padding:12px}
+.dev img{width:58px;height:58px;border-radius:50%;background:var(--field)}
+.dev b{display:block;font-size:1.15rem}.dev small{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<i class="block" style="left:5%;top:8%;animation-delay:-0s"></i><i class="block" style="left:84%;top:14%;animation-delay:-2s"></i><i class="block" style="left:8%;top:70%;animation-delay:-4s"></i><i class="block" style="left:86%;top:78%;animation-delay:-1s"></i><i class="block" style="left:76%;top:45%;animation-delay:-5s"></i><i class="block" style="left:3%;top:40%;animation-delay:-3s"></i>
 <main>
 <div class="cube" aria-hidden="true"></div>
 <h1>RbxDrop</h1>
 <p class="tag">Tempel ID, dapat filenya.</p>
 <form id="f">
 <label for="id">ID atau link model</label>
-<div class="row"><input id="id" autocomplete="off" required><button type="button" id="paste">Tempel</button></div>
-<button id="go">Unduh model</button>
+<div class="row"><input id="id" autocomplete="off" required><button type="button" id="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</button></div>
+<button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh model</button>
 <p id="msg" role="status"></p>
 </form>
+<div class="steps"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M8 12l-3 3a3 3 0 004 4l3-3m0-8l3-3a3 3 0 014 4l-3 3"/></svg>Salin ID</div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh</div></div>
+<a class="dev" id="dev" target="_blank" rel="noopener"><img id="ava" alt=""><span><b id="dname">liffx_8</b><small id="uname">Developer RbxDrop</small></span></a>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -63,6 +85,23 @@ $("f").addEventListener("submit", async e => {
   } catch (err) { say(err.message, true); }
   $("go").disabled = false;
 });
+</script>
+<script>
+for (const ev of ["copy","cut","contextmenu","dragstart","selectstart","gesturestart","dblclick"])
+  document.addEventListener(ev, e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("button,.dev"); if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), s = document.createElement("span");
+  s.className = "rip"; s.style.left = e.clientX - r.left + "px"; s.style.top = e.clientY - r.top + "px";
+  b.append(s); setTimeout(() => s.remove(), 500); navigator.vibrate?.(15);
+});
+fetch("/api/profile").then(r => r.ok ? r.json() : null).then(p => {
+  if (!p) return;
+  document.getElementById("dname").textContent = p.display;
+  document.getElementById("uname").textContent = "@" + p.name + ", developer";
+  document.getElementById("ava").src = p.avatar;
+  document.getElementById("dev").href = "https://www.roblox.com/users/" + p.id + "/profile";
+}).catch(() => {});
 </script>
 </body>
 </html>
