@@ -56,11 +56,18 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14p
 [hidden]{display:none!important}
 textarea{width:100%;min-height:120px;font:inherit;border:0;border-radius:14px;padding:14px;background:var(--field);color:inherit;resize:none;margin-bottom:14px;-webkit-user-select:text;user-select:text}
 .box{background:var(--card);border-radius:24px;padding:20px}
+nav{grid-template-columns:repeat(4,1fr);border-radius:16px;padding:5px;box-shadow:0 5px 0 rgba(20,40,120,.2)}
+nav button{flex-direction:column;gap:4px;padding:8px 2px;font-size:.78rem;line-height:1.1}
+#ink{top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:12px}
+.i3{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;color:#fff;background:linear-gradient(145deg,#8fb0ff,#2f5bff 55%,#1b35b0);box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -3px 3px rgba(0,0,0,.25),0 4px 0 #142a8a,0 7px 9px rgba(0,0,0,.25)}
+.i3 svg{width:18px;height:18px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}
+#prev{display:block;width:150px;height:150px;margin:0 auto 14px;border-radius:18px;background:var(--field);box-shadow:0 7px 0 var(--brand2)}
+.item{width:100%;margin-bottom:10px;background:var(--card);justify-content:space-between}
 </style>
 </head>
 <body>
 <i class="block" style="left:5%;top:8%;animation-delay:-0s"></i><i class="block" style="left:84%;top:14%;animation-delay:-2s"></i><i class="block" style="left:8%;top:70%;animation-delay:-4s"></i><i class="block" style="left:86%;top:78%;animation-delay:-1s"></i><i class="block" style="left:76%;top:45%;animation-delay:-5s"></i><i class="block" style="left:3%;top:40%;animation-delay:-3s"></i>
-<nav role="tablist"><i id="ink"></i><button role="tab" aria-selected="true">Satu ID</button><button role="tab" aria-selected="false">Gabung ZIP</button><button role="tab" aria-selected="false">Panduan</button></nav>
+<nav role="tablist"><i id="ink"></i><button role="tab" aria-selected="true">Satu ID</button><button role="tab" aria-selected="false">Gabung ZIP</button><button role="tab" aria-selected="false">Riwayat</button><button role="tab" aria-selected="false">Panduan</button></nav>
 <main>
 <div class="cube" aria-hidden="true"></div>
 <h1>RbxDrop</h1>
@@ -68,7 +75,7 @@ textarea{width:100%;min-height:120px;font:inherit;border:0;border-radius:14px;pa
 <section class="page">
 <form id="f">
 <label for="id">ID atau link model</label>
-<div class="row"><input id="id" autocomplete="off" required><button type="button" id="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</button></div>
+<img id="prev" alt="Preview model" hidden><div class="row"><input id="id" autocomplete="off" required><button type="button" id="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</button></div>
 <button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh model</button>
 <p id="msg" role="status"></p>
 </form>
@@ -80,6 +87,10 @@ textarea{width:100%;min-height:120px;font:inherit;border:0;border-radius:14px;pa
 <button id="zgo">Unduh ZIP</button>
 <p id="zmsg" role="status" style="white-space:pre-line;text-align:center;font-weight:800"></p>
 </form>
+</section>
+<section class="page" hidden>
+<div id="hist"></div>
+<button type="button" class="item" id="clear">Hapus riwayat</button>
 </section>
 <section class="page" hidden>
 <div class="box">Tempel ID model, lalu unduh. Untuk banyak model, pakai tab Gabung ZIP, satu ID per baris. Hanya model yang boleh diakses akun pemilik API key yang bisa diambil.</div>
@@ -159,6 +170,41 @@ document.getElementById("z").addEventListener("submit", async e => {
   out.textContent = [`${got} model masuk ZIP.`, ...failed].join("\n");
   btn.disabled = false;
 });
+</script>
+<script>
+const ico = d => `<span class="i3"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span>`;
+[...document.querySelectorAll("nav button")].forEach((b, i) => b.insertAdjacentHTML("afterbegin", ico(["M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10", "M4 7h16v13H4zM8 4h8v3M12 10v7", "M12 7v5l3 2M4 12a8 8 0 108-8 8 8 0 00-7 4M4 4v4h4", "M9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18v.5"][i])));
+document.querySelectorAll(".steps svg").forEach(s => { const w = document.createElement("span"); w.className = "i3"; s.replaceWith(w); w.append(s); });
+const load = () => { try { return JSON.parse(localStorage.getItem("rbx")) || []; } catch { return []; } };
+const save = list => { try { localStorage.setItem("rbx", JSON.stringify(list)); } catch {} };
+const idInput = document.getElementById("id"), prev = document.getElementById("prev");
+let timer;
+function preview() {
+  clearTimeout(timer); prev.hidden = true;
+  const id = idInput.value.match(/\d+/)?.[0];
+  if (id) timer = setTimeout(async () => {
+    const d = await fetch("/api/thumb?id=" + id).then(r => r.json()).catch(() => ({}));
+    if (d.url && idInput.value.includes(id)) { prev.src = d.url; prev.hidden = false; }
+  }, 500);
+}
+idInput.addEventListener("input", preview);
+document.getElementById("paste").addEventListener("click", () => setTimeout(preview, 300));
+function render() {
+  const box = document.getElementById("hist"), list = load();
+  box.textContent = list.length ? "" : "Belum ada unduhan. Unduh model dulu di tab Satu ID.";
+  list.forEach(id => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "item"; b.textContent = id;
+    b.insertAdjacentHTML("beforeend", ico("M12 3v12m-5-5 5 5 5-5M4 21h16"));
+    b.onclick = () => { idInput.value = id; document.querySelector("nav button").click(); preview(); };
+    box.append(b);
+  });
+}
+new MutationObserver(() => {
+  const id = document.getElementById("msg").textContent.match(/^Terunduh: model-(\d+)/)?.[1];
+  if (id) { save([id, ...load().filter(x => x !== id)].slice(0, 20)); render(); }
+}).observe(document.getElementById("msg"), { childList: true });
+document.getElementById("clear").onclick = () => { save([]); render(); };
+render();
 </script>
 </body>
 </html>
