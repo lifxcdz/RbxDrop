@@ -11,6 +11,7 @@ document.getElementById("p").addEventListener("submit", async e => {
     el("hasil").value = d.prompt;
     el("hasil").hidden = el("copy").hidden = false;
     el("pmsg").textContent = d.thin ? "Isi halaman ini sedikit terbaca, jadi tambahkan sendiri detailnya." : "Prompt siap.";
+    el("pmsg").textContent += d.ai ? " (dibuat AI)" : " (mode template)";
   } catch (err) { el("pmsg").textContent = err.message || "Gagal."; }
   el("pgo").disabled = false;
 });
