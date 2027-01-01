@@ -74,20 +74,38 @@ input,textarea{box-shadow:inset 0 4px 6px rgba(0,0,0,.18)}
 #grid button{flex-direction:column;justify-content:flex-start;padding:6px;gap:4px;font-size:.75rem;line-height:1.15;box-shadow:0 5px 0 rgba(25,45,130,.4)}
 #grid img{width:100%;aspect-ratio:1;border-radius:10px;background:var(--card)}
 #grid span{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.logo{display:block;width:130px;height:130px;margin:0 auto 6px;fill:initial;stroke:none;animation:bob 2.4s ease-in-out infinite alternate}
+h1{font-size:3.6rem;text-shadow:none;letter-spacing:1px}
+h1 span{background:linear-gradient(100deg,#00c2ff,#3d6bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #16308f) drop-shadow(0 6px 8px rgba(47,91,255,.45))}
+h1 span+span{background-image:linear-gradient(100deg,#b34dff,#ff4fc3)}
+nav,#tool,form:not(#s),.box,.steps div,.dev,.item,#go,#zgo,#sgo,#paste{position:relative;overflow:hidden}
+nav::after,#tool::after,form:not(#s)::after,.box::after,.steps div::after,.dev::after,.item::after,#go::after,#zgo::after,#sgo::after,#paste::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);pointer-events:none;animation:shine 4.5s infinite}
+@keyframes shine{0%{left:-60%}35%,100%{left:140%}}
+.bar{height:14px;border-radius:9px;background:var(--field);overflow:hidden;margin-top:14px;box-shadow:inset 0 3px 5px rgba(0,0,0,.25)}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#00c2ff,#b34dff,#ff4fc3);transition:width .3s}
+.busy::before{content:"";flex:none;display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <i class="block" style="left:5%;top:8%;animation-delay:-0s"></i><i class="block" style="left:84%;top:14%;animation-delay:-2s"></i><i class="block" style="left:8%;top:70%;animation-delay:-4s"></i><i class="block" style="left:86%;top:78%;animation-delay:-1s"></i><i class="block" style="left:76%;top:45%;animation-delay:-5s"></i><i class="block" style="left:3%;top:40%;animation-delay:-3s"></i>
 <nav role="tablist"><i id="ink"></i><button role="tab" aria-selected="true">Satu ID</button><button role="tab" aria-selected="false">Gabung ZIP</button><button role="tab" aria-selected="false">Riwayat</button><button role="tab" aria-selected="false">Panduan</button></nav>
 <main>
-<div class="cube" aria-hidden="true"></div>
-<h1>RbxDrop</h1>
+<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff3ff"/><stop offset="1" stop-color="#2f5bff"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset="1" stop-color="#7b3cff"/></linearGradient></defs>
+<ellipse cx="60" cy="108" rx="34" ry="7" fill="#000" opacity=".25"/>
+<path d="M60 14L102 36 60 58 18 36z" fill="url(#g1)"/><path d="M18 36L60 58V102L18 80z" fill="#2f5bff"/><path d="M102 36L60 58V102L102 80z" fill="url(#g2)"/>
+<path d="M60 14L102 36V80L60 102 18 80V36zM18 36L60 58 102 36M60 58V102" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".8"/>
+<path d="M60 22v22m-10-9l10 10 10-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 58l8 4v8l-8-4zM41 64l8 4v8l-8-4z" fill="#fff" opacity=".65"/>
+<path d="M106 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM12 88l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd84a"/></svg>
+<h1 aria-label="RbxDrop"><span>Rbx</span><span>Drop</span></h1>
 <p class="tag">Tempel ID, dapat filenya.</p>
 <section class="page">
 <form id="f">
 <label for="id">ID atau link model</label>
 <img id="prev" alt="Preview model" hidden><div class="row"><input id="id" autocomplete="off" required><button type="button" id="paste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>Tempel</button></div>
 <button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh model</button>
+<div class="bar" hidden><i></i></div>
 <p id="msg" role="status"></p>
 </form>
 <div id="tool">
@@ -104,6 +122,7 @@ input,textarea{box-shadow:inset 0 4px 6px rgba(0,0,0,.18)}
 <label for="ids">Daftar ID (maks. 20)</label>
 <textarea id="ids" placeholder="Satu ID atau link per baris" required></textarea>
 <button id="zgo">Unduh ZIP</button>
+<div class="bar" hidden><i></i></div>
 <p id="zmsg" role="status" style="white-space:pre-line;text-align:center;font-weight:800"></p>
 </form>
 </section>
@@ -172,6 +191,7 @@ document.getElementById("z").addEventListener("submit", async e => {
   if (!ids.length || ids.length > 20) return out.textContent = "Isi 1 sampai 20 ID.";
   btn.disabled = true;
   const zip = new JSZip(), failed = [];
+  const bar = e.target.querySelector(".bar"), fill = bar.firstChild; bar.hidden = false; fill.style.width = "0";
   for (const [n, assetId] of ids.entries()) {
     out.textContent = `Mengambil ${n + 1}/${ids.length}...`;
     try {
@@ -180,6 +200,7 @@ document.getElementById("z").addEventListener("submit", async e => {
       const name = r.headers.get("Content-Disposition")?.match(/filename="(.+?)"/)?.[1] || assetId + ".rbxm";
       zip.file(name, await r.arrayBuffer());
     } catch (err) { failed.push(assetId + ": " + err.message); }
+    fill.style.width = (n + 1) / ids.length * 100 + "%";
   }
   const got = ids.length - failed.length;
   if (got) {
@@ -245,6 +266,20 @@ document.getElementById("s").addEventListener("submit", async e => {
   } catch (err) { msg.textContent = err.message || "Pencarian gagal."; }
   btn.disabled = false;
 });
+</script>
+<script>
+// spinner mengikuti tombol yang sedang nonaktif; bar unduh satu ID bergerak sampai selesai
+for (const id of ["go", "zgo", "sgo"]) {
+  const b = document.getElementById(id);
+  new MutationObserver(() => {
+    b.classList.toggle("busy", b.disabled);
+    if (id !== "go") return;
+    const bar = document.querySelector("#f .bar"), fill = bar.firstChild;
+    bar.hidden = false; fill.style.transition = b.disabled ? "width 8s ease-out" : "width .3s";
+    if (b.disabled) { fill.style.width = "0"; void fill.offsetWidth; fill.style.width = "90%"; }
+    else fill.style.width = document.getElementById("msg").className ? "0" : "100%";
+  }).observe(b, { attributeFilter: ["disabled"] });
+}
 </script>
 </body>
 </html>
