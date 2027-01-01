@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID ke File Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfe9f5;--card:#fff;--ink:#14213d;--brand:#1f6feb;--line:#14213d;--err:#c1272d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101a2e;--card:#1a2742;--ink:#eef4ff;--brand:#4c8dff;--line:#6f86b3;--err:#ff8085;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Baloo 2",system-ui,sans-serif;padding:24px 16px}
+main{max-width:440px;margin:auto}
+h1{font-size:2.4rem;line-height:1;margin:0 0 8px;font-weight:800}
+form{background:var(--card);border:3px solid var(--line);border-radius:6px;box-shadow:7px 7px 0 var(--line);padding:18px;margin-top:20px}
+label{display:block;font-weight:800;margin-bottom:4px}
+input,button{width:100%;font:inherit;border-radius:4px;border:2px solid var(--line);padding:12px}
+input{background:transparent;color:inherit;margin-bottom:16px}
+button{background:var(--brand);color:#fff;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#msg{min-height:1.4em;margin:14px 0 0;font-weight:800;overflow-wrap:anywhere}
+#msg.err{color:var(--err)}
+small{display:block;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<h1>ID jadi file model</h1>
+<p>Tempel ID model Roblox, unduh sebagai .rbxm atau .rbxmx.</p>
+<form id="f">
+<label for="id">ID atau link model</label>
+<input id="id" inputmode="url" autocomplete="off" required>
+<label for="key">API key Open Cloud</label>
+<input id="key" type="password" autocomplete="off" required>
+<button id="go">Unduh model</button>
+<p id="msg" role="status"></p>
+</form>
+<small>API key butuh izin legacy-asset:manage. Key hanya diteruskan ke Roblox dan tidak disimpan oleh web ini. Hanya untuk model yang boleh lu akses.</small>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const say = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const assetId = ($("id").value.match(/\d+/) || [""])[0];
+  $("go").disabled = true; say("Mengambil model...");
+  try {
+    const r = await fetch("/api/download", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assetId, apiKey: $("key").value }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Server error " + r.status);
+    const name = (r.headers.get("Content-Disposition") || "").match(/filename="(.+?)"/)?.[1] || "model.rbxm";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    say("Terunduh: " + name);
+  } catch (err) { say(err.message, true); }
+  $("go").disabled = false;
+});
+</script>
+</body>
+</html>
