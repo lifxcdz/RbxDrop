@@ -281,5 +281,25 @@ for (const id of ["go", "zgo", "sgo"]) {
   }).observe(b, { attributeFilter: ["disabled"] });
 }
 </script>
+<script>
+const params = new URLSearchParams(location.search);
+const hl = params.get("hl") === "en" ? "en" : "id";
+document.documentElement.lang = hl;
+if (hl === "en") {
+  const en = { "Tempel ID, dapat filenya.": "Paste an ID, get the file.", "ID atau link model": "Model ID or link", "Tempel": "Paste", "Unduh model": "Download model",
+    "Toolbox: cari model": "Toolbox: search models", "Cari": "Search", "Tekan hasil buat ngisi ID.": "Tap a result to fill the ID.", "Daftar ID (maks. 20)": "ID list (max 20)", "Unduh ZIP": "Download ZIP",
+    "Hapus riwayat": "Clear history", "Satu ID": "Single", "Gabung ZIP": "ZIP", "Riwayat": "History", "Panduan": "Guide", "Salin ID": "Copy ID", "Unduh": "Download",
+    "Tempel ID model, lalu unduh. Untuk banyak model, pakai tab Gabung ZIP, satu ID per baris. Hanya model yang boleh diakses akun pemilik API key yang bisa diambil.": "Paste a model ID and download. For several models use the ZIP tab, one ID per line. Only models the API key owner can access are available." };
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode()); ) { const t = n.nodeValue.trim(); if (en[t]) n.nodeValue = n.nodeValue.replace(t, en[t]); }
+}
+const shared = params.get("id");
+if (/^\d{1,20}$/.test(shared || "")) { const i = document.getElementById("id"); i.value = shared; i.dispatchEvent(new Event("input")); }
+const sw = document.createElement("a");
+const next = new URLSearchParams(params); next.set("hl", hl === "en" ? "id" : "en");
+sw.href = "?" + next; sw.textContent = hl === "en" ? "Bahasa Indonesia" : "English";
+sw.style.cssText = "display:block;text-align:center;margin-top:16px;color:var(--brand);font-weight:800";
+document.querySelector("main").append(sw);
+</script>
 </body>
 </html>
