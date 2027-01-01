@@ -131,18 +131,18 @@ for (const id of ["go", "zgo", "sgo"]) {
   }).observe(b, { attributeFilter: ["disabled"] });
 };
 const params = new URLSearchParams(location.search);
-const keys = ["Tempel ID, dapat filenya.","ID atau link model","Tempel","Unduh model","Toolbox: cari model","Cari","Daftar ID (maks. 20)","Unduh ZIP","Hapus riwayat","Satu ID","Gabung ZIP","Riwayat","Panduan"];
+const keys = ["Tempel ID, dapat filenya.","ID atau link model","Tempel","Unduh model","Toolbox: cari model","Cari","Daftar ID (maks. 20)","Unduh ZIP","Hapus riwayat","Satu ID","Gabung ZIP","Riwayat","Panduan","Downloader","Unduh model Roblox","Format .rbxm asli","Pratinjau otomatis","Tanpa iklan","Batch","Gabungkan jadi satu ZIP","Satu ID per baris, hasil satu file ZIP.","Lokal","Unduhan terakhir","Tersimpan di perangkat, bukan di server.","Cara memakai RbxDrop","Tiga langkah, langsung jalan.","Kenapa ada model yang gagal?","Model itu mungkin private, atau bukan milik akun pemilik API key.","Dari mana file modelnya?","Diambil langsung dari Roblox lewat API resmi, tanpa diubah."];
 const L = {
  id: ["Indonesia", keys.join("|")],
- en: ["English","Paste an ID, get the file.|Model ID or link|Paste|Download model|Toolbox: search models|Search|ID list (max 20)|Download ZIP|Clear history|Single|ZIP|History|Guide"],
- ms: ["Melayu","Tampal ID, dapat failnya.|ID atau pautan model|Tampal|Muat turun model|Toolbox: cari model|Cari|Senarai ID (maks. 20)|Muat turun ZIP|Padam sejarah|Satu ID|Gabung ZIP|Sejarah|Panduan"],
- es: ["Español","Pega un ID y obtén el archivo.|ID o enlace del modelo|Pegar|Descargar modelo|Toolbox: buscar modelos|Buscar|Lista de ID (máx. 20)|Descargar ZIP|Borrar historial|Un ID|Unir ZIP|Historial|Guía"],
- pt: ["Português","Cole um ID e receba o arquivo.|ID ou link do modelo|Colar|Baixar modelo|Toolbox: buscar modelos|Buscar|Lista de IDs (máx. 20)|Baixar ZIP|Limpar histórico|Um ID|Juntar ZIP|Histórico|Guia"],
- fr: ["Français","Collez un ID, recevez le fichier.|ID ou lien du modèle|Coller|Télécharger|Toolbox : chercher|Chercher|Liste d’ID (20 max.)|Télécharger ZIP|Effacer l’historique|Un ID|ZIP groupé|Historique|Guide"],
- de: ["Deutsch","ID einfügen, Datei erhalten.|Modell-ID oder Link|Einfügen|Modell laden|Toolbox: Modelle suchen|Suchen|ID-Liste (max. 20)|ZIP laden|Verlauf löschen|Eine ID|ZIP|Verlauf|Hilfe"],
- ja: ["日本語","IDを貼ってファイルを入手。|モデルIDまたはリンク|貼り付け|ダウンロード|ツールボックス検索|検索|ID一覧（最大20）|ZIPを保存|履歴を消去|単体|まとめて|履歴|ガイド"],
- ko: ["한국어","ID를 붙여넣고 파일을 받으세요.|모델 ID 또는 링크|붙여넣기|다운로드|도구상자 검색|검색|ID 목록 (최대 20)|ZIP 받기|기록 삭제|단일|ZIP 묶기|기록|안내"],
- zh: ["中文","粘贴 ID，获取文件。|模型 ID 或链接|粘贴|下载模型|工具箱：搜索模型|搜索|ID 列表（最多 20）|下载 ZIP|清除记录|单个|合并 ZIP|记录|指南"]
+ en: ["English","Paste an ID, get the file.|Model ID or link|Paste|Download model|Toolbox: search models|Search|ID list (max 20)|Download ZIP|Clear history|Single|ZIP|History|Guide|Downloader|Download a Roblox model|Original .rbxm format|Automatic preview|No ads|Batch|Merge into one ZIP|One ID per line, one ZIP out.|Local|Recent downloads|Stored on this device, not a server.|How to use RbxDrop|Three steps, straight to it.|Why do some models fail?|That model may be private, or not owned by the API key owner’s account.|Where do the files come from?|Pulled straight from Roblox via the official API, unchanged."],
+ ms: ["Melayu","Tampal ID, dapat failnya.|ID atau pautan model|Tampal|Muat turun model|Toolbox: cari model|Cari|Senarai ID (maks. 20)|Muat turun ZIP|Padam sejarah|Satu ID|Gabung ZIP|Sejarah|Panduan|Pemuat turun|Muat turun model Roblox|Format .rbxm asli|Pratonton automatik|Tiada iklan|Batch|Gabungkan jadi satu ZIP|Satu ID setiap baris, satu ZIP hasilnya.|Lokal|Muat turun terkini|Disimpan di peranti ini, bukan pelayan.|Cara guna RbxDrop|Tiga langkah, terus jalan.|Kenapa ada model yang gagal?|Model itu mungkin private, atau bukan milik akaun pemilik kunci API.|Dari mana fail model datang?|Diambil terus dari Roblox melalui API rasmi, tanpa diubah."],
+ es: ["Español","Pega un ID y obtén el archivo.|ID o enlace del modelo|Pegar|Descargar modelo|Toolbox: buscar modelos|Buscar|Lista de ID (máx. 20)|Descargar ZIP|Borrar historial|Un ID|Unir ZIP|Historial|Guía|Descargador|Descarga un modelo de Roblox|Formato .rbxm original|Vista previa automática|Sin anuncios|Lote|Únelo todo en un ZIP|Un ID por línea, un ZIP de resultado.|Local|Descargas recientes|Guardado en este dispositivo, no en un servidor.|Cómo usar RbxDrop|Tres pasos, al grano.|¿Por qué fallan algunos modelos?|Ese modelo puede ser privado o no pertenecer a la cuenta del dueño de la API key.|¿De dónde salen los archivos?|Se obtienen directamente de Roblox mediante la API oficial, sin cambios."],
+ pt: ["Português","Cole um ID e receba o arquivo.|ID ou link do modelo|Colar|Baixar modelo|Toolbox: buscar modelos|Buscar|Lista de IDs (máx. 20)|Baixar ZIP|Limpar histórico|Um ID|Juntar ZIP|Histórico|Guia|Downloader|Baixe um modelo do Roblox|Formato .rbxm original|Prévia automática|Sem anúncios|Lote|Junte tudo num ZIP|Um ID por linha, um ZIP de resultado.|Local|Downloads recentes|Salvo neste dispositivo, não num servidor.|Como usar o RbxDrop|Três passos, direto ao ponto.|Por que alguns modelos falham?|O modelo pode ser privado, ou não pertencer à conta do dono da API key.|De onde vêm os arquivos?|Vêm direto do Roblox pela API oficial, sem alterações."],
+ fr: ["Français","Collez un ID, recevez le fichier.|ID ou lien du modèle|Coller|Télécharger|Toolbox : chercher|Chercher|Liste d’ID (20 max.)|Télécharger ZIP|Effacer l’historique|Un ID|ZIP groupé|Historique|Guide|Téléchargeur|Téléchargez un modèle Roblox|Format .rbxm d’origine|Aperçu automatique|Sans pub|Lot|Fusionnez tout en un ZIP|Un ID par ligne, un ZIP en résultat.|Local|Téléchargements récents|Enregistré sur cet appareil, pas sur un serveur.|Comment utiliser RbxDrop|Trois étapes, droit au but.|Pourquoi certains modèles échouent-ils ?|Ce modèle est peut-être privé, ou n’appartient pas au compte du détenteur de la clé API.|D’où viennent les fichiers ?|Récupérés directement de Roblox via l’API officielle, sans modification."],
+ de: ["Deutsch","ID einfügen, Datei erhalten.|Modell-ID oder Link|Einfügen|Modell laden|Toolbox: Modelle suchen|Suchen|ID-Liste (max. 20)|ZIP laden|Verlauf löschen|Eine ID|ZIP|Verlauf|Hilfe|Downloader|Lade ein Roblox-Modell|Originales .rbxm-Format|Automatische Vorschau|Ohne Werbung|Stapel|Alles in einem ZIP|Eine ID pro Zeile, ein ZIP als Ergebnis.|Lokal|Letzte Downloads|Gespeichert auf diesem Gerät, nicht auf einem Server.|So nutzt du RbxDrop|Drei Schritte, direkt los.|Warum schlagen manche Modelle fehl?|Das Modell ist vielleicht privat oder gehört nicht zum Konto des API-Key-Besitzers.|Woher kommen die Dateien?|Direkt von Roblox über die offizielle API, unverändert."],
+ ja: ["日本語","IDを貼ってファイルを入手。|モデルIDまたはリンク|貼り付け|ダウンロード|ツールボックス検索|検索|ID一覧（最大20）|ZIPを保存|履歴を消去|単体|まとめて|履歴|ガイド|ダウンローダー|Robloxモデルをダウンロード|元の.rbxm形式|自動プレビュー|広告なし|バッチ|1つのZIPにまとめる|1行に1ID、結果は1つのZIP。|ローカル|最近のダウンロード|サーバーではなく端末に保存。|RbxDropの使い方|3ステップですぐ使える。|失敗するモデルがあるのはなぜ?|非公開か、APIキー所有者のアカウントに属していない可能性があります。|ファイルはどこから?|公式APIでRobloxから直接取得、無変更。"],
+ ko: ["한국어","ID를 붙여넣고 파일을 받으세요.|모델 ID 또는 링크|붙여넣기|다운로드|도구상자 검색|검색|ID 목록 (최대 20)|ZIP 받기|기록 삭제|단일|ZIP 묶기|기록|안내|다운로더|Roblox 모델 다운로드|원본 .rbxm 형식|자동 미리보기|광고 없음|일괄 처리|하나의 ZIP으로 묶기|한 줄에 ID 하나, 결과는 ZIP 하나.|로컬|최근 다운로드|서버가 아닌 이 기기에 저장.|RbxDrop 사용법|세 단계로 바로 사용.|일부 모델이 실패하는 이유는?|비공개이거나 API 키 소유자 계정의 것이 아닐 수 있습니다.|파일은 어디서 오나요?|공식 API로 Roblox에서 직접 가져오며 변경하지 않습니다."],
+ zh: ["中文","粘贴 ID，获取文件。|模型 ID 或链接|粘贴|下载模型|工具箱：搜索模型|搜索|ID 列表（最多 20）|下载 ZIP|清除记录|单个|合并 ZIP|记录|指南|下载器|下载 Roblox 模型|原生 .rbxm 格式|自动预览|无广告|批量|合并为一个 ZIP|每行一个 ID，结果是一个 ZIP。|本地|最近下载|保存在本设备，不上服务器。|如何使用 RbxDrop|三步即可上手。|为什么有些模型会失败？|该模型可能是私有的，或不属于 API 密钥所有者的账号。|文件从哪里来？|通过官方 API 直接从 Roblox 获取，不作修改。"]
 };
 function syncUrl(k, v) {
   const u = new URL(location.href);
@@ -218,4 +218,25 @@ if (/^\d{1,20}$/.test(shared || "")) { const i = document.getElementById("id"); 
 const top_ = document.createElement("div");
 top_.id = "top";
 top_.append(document.getElementById("acc"), document.getElementById("lang"));
-document.body.prepend(top_);
+(document.getElementById("acts") || document.body).append(top_);
+// toggle tema terang/gelap ala web.dev
+{
+  const btn = document.getElementById("theme");
+  if (btn) {
+    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>';
+    const moon = '<path d="M20 14.5A8.5 8.5 0 1110 3.3a7 7 0 0010 11.2z"/>';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const apply = () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      btn.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + (dark ? sun : moon) + "</svg>";
+      if (meta) meta.setAttribute("content", dark ? "#0e131c" : "#ffffff");
+    };
+    btn.onclick = () => {
+      const r = document.documentElement;
+      r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", r.dataset.theme); } catch {}
+      apply();
+    };
+    apply();
+  }
+}
