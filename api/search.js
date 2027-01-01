@@ -1,4 +1,6 @@
+import { allowed } from "./_auth.js";
 export default async function handler(req, res) {
+  if (!(await allowed(req, res))) return;
   const q = String(req.query.q || "").trim().slice(0, 60);
   const key = process.env.ROBLOX_API_KEY;
   if (!q) return res.status(400).json({ error: "Ketik kata kunci dulu." });
@@ -13,7 +15,7 @@ export default async function handler(req, res) {
       const t = await (await fetch(`https://thumbnails.roblox.com/v1/assets?assetIds=${items.map(i => i.id)}&size=150x150&format=Png`)).json().catch(() => ({}));
       for (const i of items) i.img = t.data?.find(x => String(x.targetId) === i.id)?.imageUrl || "";
     }
-    res.setHeader("Cache-Control", "s-maxage=600");
+    res.setHeader("Cache-Control", "no-store");
     res.status(200).json({ items });
   } catch {
     res.status(502).json({ error: "Gagal menghubungi Roblox." });

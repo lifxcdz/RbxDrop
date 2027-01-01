@@ -78,13 +78,20 @@ input,textarea{box-shadow:inset 0 4px 6px rgba(0,0,0,.18)}
 h1{font-size:3.6rem;text-shadow:none;letter-spacing:1px}
 h1 span{background:linear-gradient(100deg,#00c2ff,#3d6bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #16308f) drop-shadow(0 6px 8px rgba(47,91,255,.45))}
 h1 span+span{background-image:linear-gradient(100deg,#b34dff,#ff4fc3)}
-nav,#tool,form:not(#s),.box,.steps div,.dev,.item,#go,#zgo,#sgo,#paste{position:relative;overflow:hidden}
+nav,#tool,form:not(#s):not(#login),.box,.steps div,.dev,.item,#go,#zgo,#sgo,#paste{position:relative;overflow:hidden}
 nav::after,#tool::after,form:not(#s)::after,.box::after,.steps div::after,.dev::after,.item::after,#go::after,#zgo::after,#sgo::after,#paste::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);pointer-events:none;animation:shine 4.5s infinite}
 @keyframes shine{0%{left:-60%}35%,100%{left:140%}}
 .bar{height:14px;border-radius:9px;background:var(--field);overflow:hidden;margin-top:14px;box-shadow:inset 0 3px 5px rgba(0,0,0,.25)}
 .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#00c2ff,#b34dff,#ff4fc3);transition:width .3s}
 .busy::before{content:"";flex:none;display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+#lang{flex:none;background:var(--card);padding:6px 16px;border-radius:99px;box-shadow:0 4px 0 rgba(25,45,130,.35);z-index:3}
+#langs{position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);max-height:80vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);padding:16px;border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+#langs button{box-shadow:0 4px 0 rgba(25,45,130,.4)}
+#acc{flex:none;background:var(--card);padding:6px 16px;border-radius:99px;box-shadow:0 4px 0 rgba(25,45,130,.35)}
+#login{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+form#login::after{display:none}
+#login input{flex:none;margin:0;width:100%}
 </style>
 </head>
 <body>
@@ -283,23 +290,87 @@ for (const id of ["go", "zgo", "sgo"]) {
 </script>
 <script>
 const params = new URLSearchParams(location.search);
-const hl = params.get("hl") === "en" ? "en" : "id";
-document.documentElement.lang = hl;
-if (hl === "en") {
-  const en = { "Tempel ID, dapat filenya.": "Paste an ID, get the file.", "ID atau link model": "Model ID or link", "Tempel": "Paste", "Unduh model": "Download model",
-    "Toolbox: cari model": "Toolbox: search models", "Cari": "Search", "Tekan hasil buat ngisi ID.": "Tap a result to fill the ID.", "Daftar ID (maks. 20)": "ID list (max 20)", "Unduh ZIP": "Download ZIP",
-    "Hapus riwayat": "Clear history", "Satu ID": "Single", "Gabung ZIP": "ZIP", "Riwayat": "History", "Panduan": "Guide", "Salin ID": "Copy ID", "Unduh": "Download",
-    "Tempel ID model, lalu unduh. Untuk banyak model, pakai tab Gabung ZIP, satu ID per baris. Hanya model yang boleh diakses akun pemilik API key yang bisa diambil.": "Paste a model ID and download. For several models use the ZIP tab, one ID per line. Only models the API key owner can access are available." };
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode()); ) { const t = n.nodeValue.trim(); if (en[t]) n.nodeValue = n.nodeValue.replace(t, en[t]); }
+const keys = ["Tempel ID, dapat filenya.","ID atau link model","Tempel","Unduh model","Toolbox: cari model","Cari","Daftar ID (maks. 20)","Unduh ZIP","Hapus riwayat","Satu ID","Gabung ZIP","Riwayat","Panduan"];
+const L = {
+ id: ["Indonesia", keys.join("|")],
+ en: ["English","Paste an ID, get the file.|Model ID or link|Paste|Download model|Toolbox: search models|Search|ID list (max 20)|Download ZIP|Clear history|Single|ZIP|History|Guide"],
+ ms: ["Melayu","Tampal ID, dapat failnya.|ID atau pautan model|Tampal|Muat turun model|Toolbox: cari model|Cari|Senarai ID (maks. 20)|Muat turun ZIP|Padam sejarah|Satu ID|Gabung ZIP|Sejarah|Panduan"],
+ es: ["Español","Pega un ID y obtén el archivo.|ID o enlace del modelo|Pegar|Descargar modelo|Toolbox: buscar modelos|Buscar|Lista de ID (máx. 20)|Descargar ZIP|Borrar historial|Un ID|Unir ZIP|Historial|Guía"],
+ pt: ["Português","Cole um ID e receba o arquivo.|ID ou link do modelo|Colar|Baixar modelo|Toolbox: buscar modelos|Buscar|Lista de IDs (máx. 20)|Baixar ZIP|Limpar histórico|Um ID|Juntar ZIP|Histórico|Guia"],
+ fr: ["Français","Collez un ID, recevez le fichier.|ID ou lien du modèle|Coller|Télécharger|Toolbox : chercher|Chercher|Liste d’ID (20 max.)|Télécharger ZIP|Effacer l’historique|Un ID|ZIP groupé|Historique|Guide"],
+ de: ["Deutsch","ID einfügen, Datei erhalten.|Modell-ID oder Link|Einfügen|Modell laden|Toolbox: Modelle suchen|Suchen|ID-Liste (max. 20)|ZIP laden|Verlauf löschen|Eine ID|ZIP|Verlauf|Hilfe"],
+ ja: ["日本語","IDを貼ってファイルを入手。|モデルIDまたはリンク|貼り付け|ダウンロード|ツールボックス検索|検索|ID一覧（最大20）|ZIPを保存|履歴を消去|単体|まとめて|履歴|ガイド"],
+ ko: ["한국어","ID를 붙여넣고 파일을 받으세요.|모델 ID 또는 링크|붙여넣기|다운로드|도구상자 검색|검색|ID 목록 (최대 20)|ZIP 받기|기록 삭제|단일|ZIP 묶기|기록|안내"],
+ zh: ["中文","粘贴 ID，获取文件。|模型 ID 或链接|粘贴|下载模型|工具箱：搜索模型|搜索|ID 列表（最多 20）|下载 ZIP|清除记录|单个|合并 ZIP|记录|指南"]
+};
+function syncUrl(k, v) {
+  const u = new URL(location.href);
+  u.searchParams.set(k, v);
+  try { history.replaceState(null, "", u); } catch {}
 }
+const region = navigator.language.split("-")[1];
+if (region) syncUrl("gl", region.toUpperCase());
+const tabNames = ["satu", "zip", "riwayat", "panduan"];
+const nodes = [];
+const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+for (let n; (n = walk.nextNode()); ) { const i = keys.indexOf(n.nodeValue.trim()); if (i >= 0) nodes.push([n, i]); }
+const btn = document.createElement("button"), pop = document.createElement("div");
+btn.type = "button"; btn.id = "lang"; pop.id = "langs"; pop.hidden = true;
+function setLang(code) {
+  if (!Object.hasOwn(L, code)) code = "id";
+  const t = L[code][1].split("|");
+  nodes.forEach(([n, i]) => n.nodeValue = t[i]);
+  document.documentElement.lang = code;
+  btn.textContent = "🌐 " + L[code][0];
+  pop.hidden = true;
+  syncUrl("hl", code);
+  try { localStorage.setItem("hl", code); } catch {}
+}
+for (const code in L) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = L[code][0]; b.onclick = () => setLang(code); pop.append(b);
+}
+btn.onclick = () => pop.hidden = !pop.hidden;
+document.querySelector("main").before(btn, pop);
+let saved; try { saved = localStorage.getItem("hl"); } catch {}
+setLang(params.get("hl") || saved || navigator.language.slice(0, 2));
 const shared = params.get("id");
 if (/^\d{1,20}$/.test(shared || "")) { const i = document.getElementById("id"); i.value = shared; i.dispatchEvent(new Event("input")); }
-const sw = document.createElement("a");
-const next = new URLSearchParams(params); next.set("hl", hl === "en" ? "id" : "en");
-sw.href = "?" + next; sw.textContent = hl === "en" ? "Bahasa Indonesia" : "English";
-sw.style.cssText = "display:block;text-align:center;margin-top:16px;color:var(--brand);font-weight:800";
-document.querySelector("main").append(sw);
+</script>
+<script>
+{
+  const tabs = [...document.querySelectorAll("nav button")];
+  const start = tabNames.indexOf(params.get("tab"));
+  tabs.forEach((t, i) => t.addEventListener("click", () => syncUrl("tab", tabNames[i])));
+  tabs[start > 0 ? start : 0].click();
+  const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  let token = store.get("token"), email = store.get("email");
+  const realFetch = window.fetch;
+  window.fetch = (url, opt = {}) => {
+    if (token && /^\/api\/(download|search)/.test(url)) opt = { ...opt, headers: { ...opt.headers, "x-token": token } };
+    return realFetch(url, opt);
+  };
+  document.body.insertAdjacentHTML("beforeend", `<form id="login" hidden><b id="who"></b><input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button value="masuk">Masuk</button><button value="daftar">Daftar</button><button type="button" id="out">Keluar</button><button type="button" id="close">Tutup</button><p id="lmsg" role="status"></p></form>`);
+  const $ = id => document.getElementById(id), box = $("login"), open = document.createElement("button");
+  open.type = "button"; open.id = "acc";
+  document.getElementById("lang").before(open);
+  const show = () => { open.textContent = email ? "👤 " + email.split("@")[0] : "👤 Login"; $("who").textContent = email || "Akun"; $("out").hidden = !email; };
+  open.onclick = () => box.hidden = false;
+  $("close").onclick = () => box.hidden = true;
+  $("out").onclick = () => { token = email = ""; store.set("token", ""); store.set("email", ""); $("lmsg").textContent = "Sudah keluar."; show(); };
+  box.onsubmit = async e => {
+    e.preventDefault();
+    $("lmsg").textContent = "Memproses...";
+    try {
+      const r = await realFetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: e.submitter.value, email: $("em").value, password: $("pw").value }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      ({ token, email } = d); store.set("token", token); store.set("email", email);
+      $("pw").value = ""; $("lmsg").textContent = "Berhasil masuk."; show();
+    } catch (err) { $("lmsg").textContent = err.message || "Gagal."; }
+  };
+  show();
+}
 </script>
 </body>
 </html>

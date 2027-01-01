@@ -1,9 +1,11 @@
+import { allowed } from "./_auth.js";
 import { gunzipSync } from "node:zlib";
 
 const fail = (res, status, error) => res.status(status).json({ error });
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return fail(res, 405, "Gunakan POST.");
+  if (!(await allowed(req, res))) return;
   const { assetId } = req.body || {};
   const apiKey = process.env.ROBLOX_API_KEY;
   if (!/^\d{1,20}$/.test(assetId || "")) return fail(res, 400, "ID model harus angka.");
